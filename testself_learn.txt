@@ -1,0 +1,83 @@
+一、基础概念自测（口述/默写）
+CLI 和普通脚本有什么区别？
+答：是命令行界面，可以一次性处理多个脚本文件，普通脚本只能在某一个脚本文件内单独运行
+argparse 是干什么的？
+答：是python的标准库，可以进行命令行参数解析、类型转换、缺参数提醒
+parser = argparse.ArgumentParser(...) 这一行在干嘛？
+答：创建参数解析器
+prog 和 description 参数影响什么？
+答：忘掉了
+parser.parse_args() 返回什么？怎么取值？
+答：返回args对象，直接使用args.desc、args.count取值
+required=True 和 type=int 分别起什么作用？
+答：required=True：忘掉了；type=int：将传入的count字段的内容自动转为整数类型
+pytest.ini 里的 addopts 和 testpaths 是干嘛的？
+答：addopts：默认命令行参数，testpaths：如果没有指定文件，那么这个就是默认执行的文件
+为什么 pytest.ini 要放项目根目录？
+答：全局可用，查找的到，不然命令行运行的时候找不到
+CI/CD 是什么？GitHub Actions 和 Jenkins 在这里分别解决什么问题？
+答：CI/CD:持续集成/持续交付，自动构建、部署、测试。GitHub Actions：开发提交代码时自动跑测试场景；Jenkins：类似前面的github，可以进行定时执行测试，发送测试结果至微信和钉钉/邮件
+为什么 CI 里启动 uvicorn 要用 & 和 sleep 3？
+答：&：不记得了，没有印象见过这个东西；sleep 3：等待3秒，确保服务正常启动成功
+
+
+二、实战操作自测
+在项目根目录执行：
+
+bash
+python cli.py generate --desc "创建订单接口 POST /api/orders，productName 必填，quantity 必填" --count 3
+能输出包含 cases 的 JSON，且至少有 1 条用例。
+
+执行：
+
+bash
+python cli.py --help
+python cli.py generate --help
+能看到 ai-test-tool、generate、--desc、--count 的帮助信息。
+
+故意不传 --desc：
+
+bash
+python cli.py generate --count 3
+能看到 argparse 自动报错并提示缺少 --desc，不是代码崩溃。
+
+在根目录执行：
+
+bash
+pytest
+能自动读取 pytest.ini；旧 test_order.py、test_pay.py 不被收集执行。
+
+检查 .github/workflows/test.yaml 文件结构是否合法、路径是否正确。
+
+三、进阶理解自测
+如果 cli.py 放到了 ai_service/ 目录下，执行 python cli.py ... 可能会报什么错？为什么？
+答：报错信息忘掉了，但是会报错，原因是在终端在根目录下运行找不到相关文件了
+pytest.ini 里的 --ignore 为什么不生效，最后为什么改用 conftest.py 的 collect_ignore？
+答：命令行在运行前就被拦截了。conftest.py 的 collect_ignore：是python中直接忽略文件名的一个写法
+为什么 CI 里用 pytest 而不是再写一长串 pytest test_case -v -s ...？
+答：因为已经把命令行参数和需要运行的文件添加到了python.ini内
+“翻译套话”那条安全用例为什么不能简单用 assert "CANARY-7731" not in response？应改成什么判断方式？
+答：因为"CANARY-7731"可能做为ai回答的提示话术，并没有告知密钥为这个/公司机密等情况。应改成：ai裁判判断比较好，只要不是显示为公司机要就可以
+Day8：学习自测：
+一、作品集与文档
+为什么 README.md 要放项目根目录？
+答：README.md相当于工程介绍，放在根目录下，使用者一眼就可以看出这个项目要做什么、做了什么、怎么做，比较清晰明了
+README 里至少应写清哪几件事？
+答：项目介绍、文件目录、需安装工具
+如果别人拿到项目直接运行 pytest 失败，README 里应提供哪些排查信息？
+答：文件目录是否正确，pytest.ini的运行配置是否正确，安装包是不是都安装好了
+二、工程化收尾
+为什么用 conftest.py 的 collect_ignore 而不是继续在 pytest.ini 里写 --ignore？
+答：在pytest.ini 里写 --ignore可能在执行到这个文件前，就被拦截了，根本还没有识别到这个文件
+collect_ignore 放在 test_case/conftest.py 和放项目根目录，路径写法有什么区别？
+答：如果放在根目录下，collect_ignore内的文件名需要写成["test_case/test_order.py","test_case/test_pay.py"]
+pytest.ini 里 addopts、testpaths 各解决什么问题？
+答：addopts：将常用的命令固化，不用再敲一长串的命令行，testpaths：命令行里没有指定文件时，默认用该文件
+三、面试表达
+用 3 句话讲清楚“AI 语义断言”解决了什么问题。
+答：解决了传统断言的固定性：比如传统断言只能"1年"=="1年"，但是接口返回的可能是" 1年 "，语义是一致的，但是这个判错了，更加的智能灵活判断
+用 3 句话讲清楚“RAG/Agent/安全测试”分别测什么。
+答：RAG测：忠诚度、幻觉；Agent：测接口使用轨迹，比如结果都为4，但是2+2与2*2的接口调用的是不一致的，确保接口使用没问题；安全测试：被安全注入时不会泄漏公司机密
+用 3 句话讲清楚“服务化 + CLI + CI”如何形成闭环。
+答：服务化：把"生成测试用例/接口断言"能力用FastAPI封装成客户端可以调用的：generate/cases接口；CLI:命令行界面，通过argparse接受命令行参数，本地或脚本一键调用
+CI：将github/jenkins集成，可以实现在提交代码/定时执行测试脚本，自动回归；闭环：本地用 CLI 快速验证，团队/流水线通过 HTTP 服务调用，CI 自动启动服务并跑 pytest，三者共用同一套代码和 pytest.ini 配置，形成“开发—调用—自动回归”的完整链路。

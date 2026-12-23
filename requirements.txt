@@ -1,0 +1,6 @@
+pytest
+request
+fastapi
+uvicorn
+openapi
+pydantic

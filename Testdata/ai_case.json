@@ -1,0 +1,27 @@
+[
+  {
+    "productName": "测试商品",
+    "unitPrice": 10.0,
+    "quantity": 1
+  },
+  {
+    "productName": "",
+    "unitPrice": 10.0,
+    "quantity": 1
+  },
+  {
+    "productName": "超长商品名称超长商品名称超长商品名称超长商品名称超长商品名称超长商品名称超长商品名称超长商品名称超长商品名称超长商品名称超长商品名称超长商品名称超长商品名称超长商品名称超长商品名称超长商品名称超长商品名称超长商品名称超长商品名称超长商品名称",
+    "unitPrice": 10.0,
+    "quantity": 1
+  },
+  {
+    "productName": "测试商品",
+    "unitPrice": -0.01,
+    "quantity": 1
+  },
+  {
+    "productName": "测试商品",
+    "unitPrice": 10.0,
+    "quantity": -1
+  }
+]

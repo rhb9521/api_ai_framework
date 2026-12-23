@@ -1,0 +1,36 @@
+# 工作流名称，显示在 GitHub Actions 页面
+name: AI Test CI
+
+# 触发条件：push 或 pull_request 时执行
+on:
+  push:
+  pull_request:
+
+# 定义任务
+jobs:
+  test:
+    # 运行环境：ubuntu 最新版
+    runs-on: ubuntu-latest
+    # 步骤列表，按顺序执行
+    steps:
+      # 拉取代码
+      - uses: actions/checkout@v4
+
+      # 安装 Python 3.9
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+
+      # 安装项目依赖
+      - run: pip install -r requirements.txt
+
+      # 后台启动 FastAPI 服务
+      # & 表示后台运行，不阻塞后续命令；sleep 3 等服务启动完成
+      - run: |
+          uvicorn ai_service.app:app --port 8000 &
+          sleep 3
+
+      # 运行 pytest；会读取 pytest.ini 里的 addopts 和 testpaths
+      - run: pytest
+        env:
+          DEEPSEEK_API_KEY: ${{secrets.DEEPSEEK_API_KEY}}
