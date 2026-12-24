@@ -1,4 +1,5 @@
 import json
+import os
 
 import pytest
 
@@ -50,7 +51,9 @@ def login_token():
 
 
 # 读取ai生成的测试数据
-with open('/Users/bianjing/PycharmProjects/api_ui_framework/Testdata/ai_case.json', 'r', encoding='utf_8') as f:
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+file_path = os.path.join(BASE_DIR, "Testdata", "ai_case.json")
+with open(file_path, 'r', encoding='utf_8') as f:
     test_data = json.load(f)
 
 
